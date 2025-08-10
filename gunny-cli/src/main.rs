@@ -2,14 +2,14 @@ mod errors;
 mod variables;
 
 use std::{
-    collections::HashMap,
     io::{IsTerminal, Read},
     process::ExitCode,
 };
 
 use clap::Parser;
+use gunny::{PipelineConfig, TemplateEngine, Variables};
 use time::{UtcOffset, macros::format_description};
-use tracing::{error, info};
+use tracing::{debug, error};
 use tracing_subscriber::fmt::time::OffsetTime;
 
 use crate::variables::NamedVariableRef;
@@ -69,12 +69,12 @@ fn main() -> ExitCode {
     }
 
     let mut variable_parsing_failed = false;
-    let mut variables = HashMap::new();
+    let mut variables = Variables::new();
     for var_str in &cli.variable {
         match NamedVariableRef::try_from(var_str.as_str()) {
             Ok(named_var) => {
-                info!("Parsed variable: {} = {}", named_var.name, named_var.value);
-                variables.insert(named_var.name, named_var.value);
+                debug!("Parsed variable: {} = {}", named_var.name, named_var.value);
+                variables.set(named_var.name, named_var.value.into());
             }
             Err(e) => {
                 error!("Failed to parse variable \"{}\": {}", var_str, e);
@@ -86,7 +86,25 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
 
-    info!(template, "Got template");
+    debug!(template, "Using template");
+
+    let mut template_engine = TemplateEngine::new_handlebars_engine();
+    if let Err(e) = template_engine.register_default_template_string(&template) {
+        error!("Failed to set up template engine: {}", e);
+        return ExitCode::FAILURE;
+    }
+    let pipeline_config = PipelineConfig {
+        template_engine: &template_engine,
+        maybe_template_name: None,
+        variables,
+    };
+    match pipeline_config.render() {
+        Ok(rendered) => println!("{}", rendered),
+        Err(e) => {
+            error!("Failed to render pipeline: {}", e);
+            return ExitCode::FAILURE;
+        }
+    }
 
     ExitCode::SUCCESS
 }
