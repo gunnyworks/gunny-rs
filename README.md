@@ -21,6 +21,13 @@ gunny -t "Hello {{name}}! Today is {{date}}" -v name="Michael" -v date="2025-08-
 # Hello Michael! Today is 2025-08-04
 ```
 
+### Piping Templates through Stdin
+
+```bash
+echo 'Hello {{name}}!' | gunny -v name=Michael
+# Hello Michael!
+```
+
 ## License
 
 Licensed under either of
