@@ -68,27 +68,25 @@ fn main() -> ExitCode {
         }
     }
 
-    info!(template, "Got template");
+    let mut variable_parsing_failed = false;
+    let mut variables = HashMap::new();
+    for var_str in &cli.variable {
+        match NamedVariableRef::try_from(var_str.as_str()) {
+            Ok(named_var) => {
+                info!("Parsed variable: {} = {}", named_var.name, named_var.value);
+                variables.insert(named_var.name, named_var.value);
+            }
+            Err(e) => {
+                error!("Failed to parse variable \"{}\": {}", var_str, e);
+                variable_parsing_failed = true;
+            }
+        };
+    }
+    if variable_parsing_failed {
+        return ExitCode::FAILURE;
+    }
 
-    let mut variable_parse_errors = vec![];
-    let variables = cli
-        .variable
-        .iter()
-        .map(|var| NamedVariableRef::try_from(var.as_str()))
-        .filter_map(|r| r.map_err(|e| variable_parse_errors.push(e)).ok())
-        .fold(HashMap::new(), |mut acc, var| {
-            acc.insert(var.name.to_string(), var.value.to_string());
-            acc
-        });
-    for (var_name, var_value) in variables {
-        info!("Got variable {} = {}", var_name, var_value);
-    }
-    if !variable_parse_errors.is_empty() {
-        error!("Failed to parse one or more variables:");
-        for err in variable_parse_errors {
-            error!("- {}", err);
-        }
-    }
+    info!(template, "Got template");
 
     ExitCode::SUCCESS
 }
