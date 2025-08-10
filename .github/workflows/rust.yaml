@@ -1,4 +1,5 @@
 name: Rust
+
 on:
   pull_request:
     paths-ignore:
