@@ -1,4 +1,5 @@
 mod errors;
+mod variables;
 
 use std::{
     collections::HashMap,
@@ -7,14 +8,11 @@ use std::{
 };
 
 use clap::Parser;
-use regex::Regex;
 use time::{UtcOffset, macros::format_description};
 use tracing::{error, info};
 use tracing_subscriber::fmt::time::OffsetTime;
 
-use crate::errors::VariableParseError;
-
-const VARIABLE_REGEX: &str = r"(?<name>[a-zA-Z_][a-zA-Z0-9_]+)=(?<value>.*)";
+use crate::variables::Variable;
 
 #[derive(Debug, Parser)]
 struct Cli {
@@ -40,8 +38,6 @@ fn main() -> ExitCode {
         offset,
         format_description!("[year]-[month]-[day] [hour]:[minute]:[second]"),
     );
-    let var_regex =
-        Regex::new(VARIABLE_REGEX).expect("Failed to parse variable regular expression");
 
     tracing_subscriber::fmt()
         .with_max_level(if cli.verbose {
@@ -78,25 +74,21 @@ fn main() -> ExitCode {
     let variables = cli
         .variable
         .iter()
-        .map(|var| parse_variable(var, &var_regex))
+        .map(|var| Variable::try_from(var.as_str()))
         .filter_map(|r| r.map_err(|e| variable_parse_errors.push(e)).ok())
-        .fold(HashMap::new(), |mut acc, (name, value)| {
-            acc.insert(name.to_string(), value.to_string());
+        .fold(HashMap::new(), |mut acc, var| {
+            acc.insert(var.name.to_string(), var.value.to_string());
             acc
         });
     for (var_name, var_value) in variables {
         info!("Got variable {} = {}", var_name, var_value);
     }
+    if !variable_parse_errors.is_empty() {
+        error!("Failed to parse one or more variables:");
+        for err in variable_parse_errors {
+            error!("- {}", err);
+        }
+    }
 
     ExitCode::SUCCESS
-}
-
-fn parse_variable<'a>(v: &'a str, r: &'a Regex) -> Result<(&'a str, &'a str), VariableParseError> {
-    let captures = r.captures(v).ok_or(VariableParseError::InvalidSyntax)?;
-    let name = captures
-        .name("name")
-        .ok_or(VariableParseError::MissingName)?
-        .as_str();
-    let value = captures.name("value").map(|v| v.as_str()).unwrap_or("");
-    Ok((name, value))
 }
