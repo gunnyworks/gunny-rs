@@ -1,8 +1,16 @@
 name: Rust
 on:
   pull_request:
+    paths-ignore:
+      - 'LICENSE*'
+      - '*.md'
+      - '**/*.md'
   push:
     branches: [ "main" ]
+    paths-ignore:
+      - 'LICENSE*'
+      - '*.md'
+      - '**/*.md'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
