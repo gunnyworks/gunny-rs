@@ -13,12 +13,12 @@ static VARIABLE_REGEX: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 #[derive(Debug, Clone, PartialEq, PartialOrd, Eq, Ord, Hash)]
-pub struct Variable<'a> {
+pub struct NamedVariableRef<'a> {
     pub name: &'a str,
     pub value: &'a str,
 }
 
-impl<'a> TryFrom<&'a str> for Variable<'a> {
+impl<'a> TryFrom<&'a str> for NamedVariableRef<'a> {
     type Error = VariableParseError;
 
     fn try_from(value: &'a str) -> Result<Self, Self::Error> {
@@ -30,6 +30,6 @@ impl<'a> TryFrom<&'a str> for Variable<'a> {
             .ok_or(VariableParseError::MissingName)?
             .as_str();
         let value = captures.name("value").map(|v| v.as_str()).unwrap_or("");
-        Ok(Variable { name, value })
+        Ok(NamedVariableRef { name, value })
     }
 }

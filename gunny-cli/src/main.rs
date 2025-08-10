@@ -12,7 +12,7 @@ use time::{UtcOffset, macros::format_description};
 use tracing::{error, info};
 use tracing_subscriber::fmt::time::OffsetTime;
 
-use crate::variables::Variable;
+use crate::variables::NamedVariableRef;
 
 #[derive(Debug, Parser)]
 struct Cli {
@@ -74,7 +74,7 @@ fn main() -> ExitCode {
     let variables = cli
         .variable
         .iter()
-        .map(|var| Variable::try_from(var.as_str()))
+        .map(|var| NamedVariableRef::try_from(var.as_str()))
         .filter_map(|r| r.map_err(|e| variable_parse_errors.push(e)).ok())
         .fold(HashMap::new(), |mut acc, var| {
             acc.insert(var.name.to_string(), var.value.to_string());
