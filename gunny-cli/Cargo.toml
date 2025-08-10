@@ -17,7 +17,7 @@ name = "gunny"
 path = "./src/main.rs"
 
 [dependencies]
-clap = { version = "4.5.42", features = ["derive"] }
+clap = { version = "4.5.43", features = ["derive"] }
 gunny = { version = "0.1.0", path = "../gunny" }
 regex = "1.11.1"
 thiserror = "2.0.12"
