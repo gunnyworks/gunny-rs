@@ -8,7 +8,7 @@ Fast, simple text-based content generation from templates.
 
 ## Usage
 
-### Inline Templating and Variable Substitution
+### Inline templating and variable substitution
 
 ```bash
 # Inline template variable substitution with output to stdout. Useful when
@@ -21,7 +21,7 @@ gunny -t 'Hello {{name}}! Today is {{date}}' -v name=Michael -v date="$(date)"
 # Hello Michael! Today is 2025-08-04
 ```
 
-### Piping Templates through Stdin
+### Piping templates through stdin
 
 ```bash
 echo 'Hello {{name}}!' | gunny -v name=Michael
