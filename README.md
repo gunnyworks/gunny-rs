@@ -28,6 +28,12 @@ echo 'Hello {{name}}!' | gunny -v name=Michael
 # Hello Michael!
 ```
 
+## Templates
+
+At present, only the [Handlebars](https://github.com/sunng87/handlebars-rust)
+template engine is supported. In future, more template engines will be
+supported.
+
 ## License
 
 Licensed under either of
