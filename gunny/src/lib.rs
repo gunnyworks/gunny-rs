@@ -141,3 +141,26 @@ impl Variables {
         self.0.get(name.as_ref())
     }
 }
+
+#[cfg(test)]
+mod test {
+    use crate::{PipelineConfig, TemplateEngine, VariableValue, Variables};
+
+    #[test]
+    fn rendering_simple_handlebars_template_works() {
+        let mut template_engine = TemplateEngine::new_handlebars_engine();
+        template_engine
+            .register_default_template_string("Hello {{name}}! Today is {{day_of_week}}.")
+            .unwrap();
+        let mut variables = Variables::new();
+        variables.set("name", VariableValue::from("Michael"));
+        variables.set("day_of_week", VariableValue::from("Wednesday"));
+        let pipeline_config = PipelineConfig {
+            template_engine: &template_engine,
+            maybe_template_name: None,
+            variables,
+        };
+        let rendered = pipeline_config.render().unwrap();
+        assert_eq!(rendered, "Hello Michael! Today is Wednesday.");
+    }
+}
