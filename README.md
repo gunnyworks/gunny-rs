@@ -1,8 +1,8 @@
 # Gunny
 
-![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/gunnyworks/gunny/rust.yaml)
-![Crates.io Version](https://img.shields.io/crates/v/gunny)
-![Crates.io License](https://img.shields.io/crates/l/gunny)
+[![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/gunnyworks/gunny/rust.yaml)](https://github.com/gunnyworks/gunny/actions/workflows/rust.yaml)
+[![Crates.io Version](https://img.shields.io/crates/v/gunny-cli)](https://crates.io/crates/gunny-cli)
+![Crates.io License](https://img.shields.io/crates/l/gunny-cli)
 
 Fast, simple text-based content generation from templates.
 
