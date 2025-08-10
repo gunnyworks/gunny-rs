@@ -16,3 +16,12 @@ gunny -t "Hello {{name}}!" -v name="Michael"
 gunny -t "Hello {{name}}! Today is {{date}}" -v name="Michael" -v date="2025-08-04"
 # Hello Michael! Today is 2025-08-04
 ```
+
+## License
+
+Licensed under either of
+
+* Apache License, Version 2.0, ([LICENSE-APACHE](LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
+* MIT license ([LICENSE-MIT](LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
+
+at your option.
