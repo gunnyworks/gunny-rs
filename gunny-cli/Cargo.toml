@@ -2,6 +2,15 @@
 name = "gunny-cli"
 version = "0.1.0"
 edition = "2024"
+authors = ["Thane Thomson <connect@thanethomson.com>"]
+description = "A CLI application for rendering static text content from templates."
+readme = "../README.md"
+repository = "https://github.com/gunnyworks/gunny"
+license = "MIT OR Apache-2.0"
+categories = [
+  "command-line-utilities",
+  "template-engine",
+]
 
 [dependencies]
 clap = { version = "4.5.42", features = ["derive"] }

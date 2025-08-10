@@ -2,6 +2,14 @@
 name = "gunny"
 version = "0.1.0"
 edition = "2024"
+authors = ["Thane Thomson <connect@thanethomson.com>"]
+description = "A library for rendering static text content from templates."
+readme = "README.md"
+repository = "https://github.com/gunnyworks/gunny"
+license = "MIT OR Apache-2.0"
+categories = [
+  "template-engine",
+]
 
 [dependencies]
 handlebars = "6.3.2"
