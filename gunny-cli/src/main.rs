@@ -2,7 +2,9 @@ mod errors;
 mod variables;
 
 use std::{
+    fs::read_to_string,
     io::{IsTerminal, Read},
+    path::PathBuf,
     process::ExitCode,
 };
 
@@ -23,6 +25,10 @@ struct Cli {
     /// Inline template string
     #[arg(short, long)]
     template: Option<String>,
+
+    /// Path to Handlebars template file
+    #[arg(long)]
+    template_file: Option<PathBuf>,
 
     /// Inline variables to substitute into the template
     #[arg(short, long)]
@@ -50,22 +56,40 @@ fn main() -> ExitCode {
         .with_timer(timer)
         .init();
 
+    if cli.template.is_some() && cli.template_file.is_some() {
+        error!("Only a single template can be specified");
+        return ExitCode::FAILURE;
+    }
+
     let mut template = String::new();
     let mut stdin = std::io::stdin();
 
-    if stdin.is_terminal() {
-        template = match cli.template {
-            Some(t) => t,
-            None => {
-                error!("A template must either be piped in via stdin or via CLI arguments");
-                return ExitCode::FAILURE;
-            }
+    if !stdin.is_terminal() {
+        if cli.template.is_some() || cli.template_file.is_some() {
+            error!("Only a single template can be specified");
+            return ExitCode::FAILURE;
         }
-    } else {
         if let Err(e) = stdin.read_to_string(&mut template) {
             error!(error = e.to_string(), "Failed to read template from stdin");
             return ExitCode::FAILURE;
         }
+    } else if let Some(ref template_file) = cli.template_file {
+        template = match read_to_string(template_file) {
+            Ok(t) => t,
+            Err(e) => {
+                error!(
+                    "Failed to load template from file \"{}\": {}",
+                    template_file.to_string_lossy(),
+                    e,
+                );
+                return ExitCode::FAILURE;
+            }
+        };
+    } else if let Some(t) = cli.template {
+        template = t;
+    } else {
+        error!("A template must either be piped in via stdin or via CLI arguments");
+        return ExitCode::FAILURE;
     }
 
     let mut variable_parsing_failed = false;

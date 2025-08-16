@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Supply Handlebars template files from the CLI (in addition to being able to
+  pipe them in via stdin and raw via CLI argument).
+
 ## v0.1.0
 
 _Aug 10th, 2025_
