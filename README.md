@@ -21,11 +21,28 @@ gunny -t 'Hello {{name}}! Today is {{date}}' -v name=Michael -v date="$(date)"
 # Hello Michael! Today is 2025-08-04
 ```
 
+### Supplying templates from a file
+
+```bash
+echo 'Hello {{name}}!' > ./template.hbs
+gunny --template-file template.hbs -v name=Michael
+# Hello Michael!
+```
+
 ### Piping templates through stdin
 
 ```bash
 echo 'Hello {{name}}!' | gunny -v name=Michael
 # Hello Michael!
+```
+
+### Supplying variables from a file
+
+At present only JSON files are supported.
+
+```bash
+echo '{"name": "Michael"}' ./vars.json
+gunny -t 'Hello {{name}}!' --variable-file vars.json
 ```
 
 ## Templates
