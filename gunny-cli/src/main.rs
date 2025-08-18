@@ -1,15 +1,10 @@
 mod errors;
 mod variables;
 
-use std::{
-    fs::read_to_string,
-    io::{IsTerminal, Read},
-    path::PathBuf,
-    process::ExitCode,
-};
+use std::{io::Read, path::PathBuf, process::ExitCode};
 
 use clap::Parser;
-use gunny::{PipelineConfig, TemplateEngine, Variables};
+use gunny::{PipelineConfig, TemplateEngine, variables::Variables};
 use time::{UtcOffset, macros::format_description};
 use tracing::{debug, error};
 use tracing_subscriber::fmt::time::OffsetTime;
@@ -33,6 +28,14 @@ struct Cli {
     /// Inline variables to substitute into the template
     #[arg(short, long)]
     variable: Vec<String>,
+
+    /// Path to a file from which to load variables (supported formats: JSON)
+    #[arg(long)]
+    variable_file: Vec<PathBuf>,
+
+    /// Turn off output logging color
+    #[arg(long)]
+    no_color: bool,
 }
 
 fn main() -> ExitCode {
@@ -54,6 +57,7 @@ fn main() -> ExitCode {
         .with_writer(std::io::stderr)
         .with_target(false)
         .with_timer(timer)
+        .with_ansi(!cli.no_color)
         .init();
 
     if cli.template.is_some() && cli.template_file.is_some() {
@@ -61,20 +65,16 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
 
+    // Load template
     let mut template = String::new();
     let mut stdin = std::io::stdin();
 
-    if !stdin.is_terminal() {
-        if cli.template.is_some() || cli.template_file.is_some() {
-            error!("Only a single template can be specified");
-            return ExitCode::FAILURE;
-        }
-        if let Err(e) = stdin.read_to_string(&mut template) {
-            error!(error = e.to_string(), "Failed to read template from stdin");
-            return ExitCode::FAILURE;
-        }
+    if let Some(t) = cli.template {
+        debug!("Got template via CLI arguments");
+        template = t;
     } else if let Some(ref template_file) = cli.template_file {
-        template = match read_to_string(template_file) {
+        debug!("Reading template from file");
+        template = match std::fs::read_to_string(template_file) {
             Ok(t) => t,
             Err(e) => {
                 error!(
@@ -85,20 +85,64 @@ fn main() -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
-    } else if let Some(t) = cli.template {
-        template = t;
     } else {
+        debug!("Reading template from stdin");
+        if let Err(e) = stdin.read_to_string(&mut template) {
+            error!(error = e.to_string(), "Failed to read template from stdin");
+            return ExitCode::FAILURE;
+        }
+    }
+    if template.is_empty() {
         error!("A template must either be piped in via stdin or via CLI arguments");
         return ExitCode::FAILURE;
     }
+    debug!(template, "Using template");
+
+    // Load variables
+    let mut variables = Variables::new();
+    for variable_file in &cli.variable_file {
+        let file_contents = match std::fs::read_to_string(variable_file) {
+            Ok(s) => s,
+            Err(e) => {
+                error!(
+                    "Failed to read variable file \"{}\": {}",
+                    variable_file.to_string_lossy(),
+                    e
+                );
+                return ExitCode::FAILURE;
+            }
+        };
+        let json_value = match serde_json::from_str::<serde_json::Value>(&file_contents) {
+            Ok(v) => v,
+            Err(e) => {
+                error!(
+                    "Failed to parse variable file \"{}\" as JSON: {}",
+                    variable_file.to_string_lossy(),
+                    e
+                );
+                return ExitCode::FAILURE;
+            }
+        };
+        let file_variables = match Variables::try_from(json_value) {
+            Ok(v) => v,
+            Err(e) => {
+                error!(
+                    "Failed to extract JSON variables from file \"{}\": {}",
+                    variable_file.to_string_lossy(),
+                    e
+                );
+                return ExitCode::FAILURE;
+            }
+        };
+        variables.merge(&file_variables);
+    }
 
     let mut variable_parsing_failed = false;
-    let mut variables = Variables::new();
     for var_str in &cli.variable {
         match NamedVariableRef::try_from(var_str.as_str()) {
             Ok(named_var) => {
                 debug!("Parsed variable: {} = {}", named_var.name, named_var.value);
-                variables.set(named_var.name, named_var.value.into());
+                variables.set(named_var.name, named_var.value);
             }
             Err(e) => {
                 error!("Failed to parse variable \"{}\": {}", var_str, e);
@@ -109,8 +153,10 @@ fn main() -> ExitCode {
     if variable_parsing_failed {
         return ExitCode::FAILURE;
     }
-
-    debug!(template, "Using template");
+    debug!(
+        variables = tracing::field::display(&variables),
+        "Using variables"
+    );
 
     let mut template_engine = TemplateEngine::new_handlebars_engine();
     if let Err(e) = template_engine.register_default_template_string(&template) {
@@ -123,7 +169,7 @@ fn main() -> ExitCode {
         variables,
     };
     match pipeline_config.render() {
-        Ok(rendered) => println!("{}", rendered),
+        Ok(rendered) => print!("{}", rendered),
         Err(e) => {
             error!("Failed to render pipeline: {}", e);
             return ExitCode::FAILURE;

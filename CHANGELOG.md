@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Features
+
+- Supply variables via JSON files.
 - Supply Handlebars template files from the CLI (in addition to being able to
   pipe them in via stdin and raw via CLI argument).
 

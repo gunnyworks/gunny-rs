@@ -20,7 +20,13 @@ path = "./src/main.rs"
 clap = { version = "4.5.43", features = ["derive"] }
 gunny = { version = "0.1.0", path = "../gunny" }
 regex = "1.11.1"
+serde_json = { version = "1.0.142", features = ["preserve_order"] }
 thiserror = "2.0.12"
 time = { version = "0.3.41", features = ["formatting", "local-offset", "macros"] }
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3.19", features = ["time"] }
+
+[dev-dependencies]
+assert_cmd = { version = "2.0.17", features = ["color"] }
+predicates = "3.1.3"
+tempfile = "3.20.0"

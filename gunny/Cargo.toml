@@ -13,5 +13,7 @@ categories = [
 
 [dependencies]
 handlebars = "6.3.2"
+ordermap = { version = "0.5.8", features = ["std", "serde"] }
 serde = { version = "1.0.219", features = ["derive"] }
+serde_json = { version = "1.0.142", features = ["preserve_order"] }
 thiserror = "2.0.12"
