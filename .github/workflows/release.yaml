@@ -20,8 +20,15 @@ jobs:
       - name: Login to crates.io
         run: cargo login ${{ secrets.CRATES_IO_TOKEN }}
 
-      - name: Package for crates.io
-        run: cargo package
+      # We need to publish gunny first, so it can be found by gunny-cli
+      - name: Package gunny for crates.io
+        run: cargo package -p gunny
 
-      - name: Publish to crates.io
-        run: cargo publish
+      - name: Publish gunny to crates.io
+        run: cargo publish -p gunny
+
+      - name: Package gunny-cli for crates.io
+        run: cargo package -p gunny-cli
+
+      - name: Publish gunny-cli to crates.io
+        run: cargo publish -p gunny-cli
