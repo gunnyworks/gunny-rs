@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.2.0
+
+_Aug 17th, 2025_
 
 ### Features
 
