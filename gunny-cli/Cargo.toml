@@ -17,7 +17,7 @@ name = "gunny"
 path = "./src/main.rs"
 
 [dependencies]
-clap = { version = "4.5.43", features = ["derive"] }
+clap = { version = "4.5.45", features = ["derive"] }
 gunny = { version = "0.2.0", path = "../gunny" }
 regex = "1.11.1"
 serde_json = { version = "1.0.142", features = ["preserve_order"] }
