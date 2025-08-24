@@ -32,7 +32,7 @@ gunny --template-file template.hbs -v name=Michael
 ### Piping templates through stdin
 
 ```bash
-echo 'Hello {{name}}!' | gunny -v name=Michael
+echo 'Hello {{name}}!' | gunny -v name=Michael --stdin template
 # Hello Michael!
 ```
 
@@ -43,6 +43,14 @@ At present only JSON files are supported.
 ```bash
 echo '{"name": "Michael"}' ./vars.json
 gunny -t 'Hello {{name}}!' --variable-file vars.json
+```
+
+### Supplying variables via stdin
+
+At present only JSON-formatted data is supported.
+
+```bash
+echo '{"name": "Michael"}' | gunny -t 'Hello {{name}}!'
 ```
 
 ## Templates

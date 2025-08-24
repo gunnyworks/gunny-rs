@@ -25,6 +25,8 @@ fn supply_template_via_stdin_simple() {
 
     cmd.arg("-v")
         .arg("name=Michael")
+        .arg("--stdin")
+        .arg("template")
         .arg("--verbose")
         .arg("--no-color")
         .write_stdin(r#"Hello {{name}}!"#)
@@ -83,4 +85,18 @@ fn supply_variables_from_json_file() {
     json_variables_file
         .close()
         .expect("should be able to close and clean up temporary file");
+}
+
+#[test]
+fn supply_variables_from_stdin() {
+    let mut cmd = Command::cargo_bin("gunny").expect("should be able to run gunny");
+
+    cmd.arg("-t")
+        .arg(r#"Hello {{name}}!"#)
+        .arg("--verbose")
+        .arg("--no-color")
+        .write_stdin(r#"{"name": "Michael"}"#)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Hello Michael!"));
 }

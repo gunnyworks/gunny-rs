@@ -3,7 +3,7 @@ mod variables;
 
 use std::{io::Read, path::PathBuf, process::ExitCode};
 
-use clap::Parser;
+use clap::{Parser, ValueEnum};
 use gunny::{PipelineConfig, TemplateEngine, variables::Variables};
 use time::{UtcOffset, macros::format_description};
 use tracing::{debug, error};
@@ -33,9 +33,32 @@ struct Cli {
     #[arg(long)]
     variable_file: Vec<PathBuf>,
 
+    /// What to expect from stdin
+    #[arg(long, default_value_t = StdinContent::Variables)]
+    stdin: StdinContent,
+
     /// Turn off output logging color
     #[arg(long)]
     no_color: bool,
+}
+
+#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, ValueEnum)]
+enum StdinContent {
+    #[default]
+    /// Expect variables to be passed via stdin
+    Variables,
+    /// Expect a template to be passed via stdin
+    Template,
+}
+
+impl ToString for StdinContent {
+    fn to_string(&self) -> String {
+        match self {
+            Self::Variables => "variables",
+            Self::Template => "template",
+        }
+        .to_string()
+    }
 }
 
 fn main() -> ExitCode {
@@ -85,7 +108,7 @@ fn main() -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
-    } else {
+    } else if cli.stdin == StdinContent::Template {
         debug!("Reading template from stdin");
         if let Err(e) = stdin.read_to_string(&mut template) {
             error!(error = e.to_string(), "Failed to read template from stdin");
@@ -135,6 +158,32 @@ fn main() -> ExitCode {
             }
         };
         variables.merge(&file_variables);
+    }
+
+    if cli.stdin == StdinContent::Variables {
+        let mut stdin_variables_str = String::new();
+        debug!("Reading variables from stdin");
+        if let Err(e) = stdin.read_to_string(&mut stdin_variables_str) {
+            error!(error = e.to_string(), "Failed to read variables from stdin");
+            return ExitCode::FAILURE;
+        }
+        if !stdin_variables_str.trim().is_empty() {
+            let json_value = match serde_json::from_str::<serde_json::Value>(&stdin_variables_str) {
+                Ok(v) => v,
+                Err(e) => {
+                    error!("Failed to parse variables from stdin as JSON: {}", e);
+                    return ExitCode::FAILURE;
+                }
+            };
+            let stdin_variables = match Variables::try_from(json_value) {
+                Ok(v) => v,
+                Err(e) => {
+                    error!("Failed to extract JSON variables from stdin: {}", e);
+                    return ExitCode::FAILURE;
+                }
+            };
+            variables.merge(&stdin_variables);
+        }
     }
 
     let mut variable_parsing_failed = false;

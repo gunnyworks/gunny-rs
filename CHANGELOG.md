@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### BREAKING
+
+- Gunny no longer accepts templates by default via stdin - instead, variables
+  are expected by default, and if you want to supply a template instead you
+  will have to use the `--stdin template` argument.
+
 ## v0.2.0
 
 _Aug 17th, 2025_
