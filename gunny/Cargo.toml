@@ -1,6 +1,6 @@
 [package]
 name = "gunny"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 authors = ["Thane Thomson <connect@thanethomson.com>"]
 description = "A library for rendering static text content from templates."

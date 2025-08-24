@@ -339,7 +339,7 @@ dependencies = [
 
 [[package]]
 name = "gunny"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "handlebars",
  "ordermap",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "gunny-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "assert_cmd",
  "clap",
