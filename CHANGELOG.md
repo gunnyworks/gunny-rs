@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.3.0
+
+_Aug 24th, 2025_
 
 ### BREAKING
 
