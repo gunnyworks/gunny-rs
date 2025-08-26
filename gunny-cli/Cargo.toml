@@ -21,7 +21,7 @@ clap = { version = "4.5.45", features = ["derive"] }
 gunny = { version = "0.3.0", path = "../gunny" }
 regex = "1.11.1"
 serde_json = { version = "1.0.142", features = ["preserve_order"] }
-thiserror = "2.0.15"
+thiserror = "2.0.16"
 time = { version = "0.3.41", features = ["formatting", "local-offset", "macros"] }
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3.19", features = ["time"] }
