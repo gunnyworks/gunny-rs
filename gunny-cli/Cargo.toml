@@ -20,7 +20,7 @@ path = "./src/main.rs"
 clap = { version = "4.5.45", features = ["derive"] }
 gunny = { version = "0.3.0", path = "../gunny" }
 regex = "1.11.1"
-serde_json = { version = "1.0.142", features = ["preserve_order"] }
+serde_json = { version = "1.0.145", features = ["preserve_order"] }
 thiserror = "2.0.15"
 time = { version = "0.3.41", features = ["formatting", "local-offset", "macros"] }
 tracing = "0.1.41"
